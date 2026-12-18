@@ -1,11 +1,4 @@
-import {
-  LayoutDashboard,
-  Map as MapIcon,
-  Route,
-  Bot,
-  Bell,
-  CloudFog,
-} from 'lucide-react'
+import { LayoutDashboard, Map as MapIcon, Route, Bot, Bell, CloudFog, Activity } from 'lucide-react'
 
 const items = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -22,23 +15,26 @@ export default function Sidebar({ page, onNavigate }) {
         <div className="brand-icon"><CloudFog size={22} /></div>
         <div>
           <div className="brand-name">FogGuard</div>
-          <div className="brand-tag">See the risk before the road disappears</div>
+          <div className="brand-tag">Fog intelligence</div>
         </div>
       </div>
 
       <nav className="nav" aria-label="Main navigation">
+        <div className="nav-title">MENU</div>
         {items.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={`nav-item ${page === id ? 'active' : ''}`}
-            onClick={() => onNavigate(id)}
-            aria-current={page === id ? 'page' : undefined}
-          >
+          <button key={id} className={`nav-item ${page === id ? 'active' : ''}`}
+            onClick={() => onNavigate(id)} aria-current={page === id ? 'page' : undefined}>
             <Icon size={18} />
             {label}
           </button>
         ))}
       </nav>
+
+      <div className="side-card">
+        <div className="side-card-head"><Activity size={15} /> Data source</div>
+        <div className="side-card-body">Open-Meteo forecast data</div>
+        <div className="side-card-foot"><span className="dot" /> Live connection in Stage 3</div>
+      </div>
 
       <div className="sidebar-footer">Winter Hacks 2026 • Built on AWS</div>
     </aside>
