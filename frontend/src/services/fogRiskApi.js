@@ -1,8 +1,11 @@
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+  import.meta.env.VITE_API_BASE_URL !== undefined
+    ? import.meta.env.VITE_API_BASE_URL
+    : import.meta.env.DEV
+      ? 'http://127.0.0.1:8000'
+      : ''
 
-// Convert frontend weather field names to the backend's expected format.
 function toApiWeather(weather) {
   return {
     temperature: weather.temperature ?? null,
@@ -14,50 +17,67 @@ function toApiWeather(weather) {
   }
 }
 
-// Send one weather reading to the backend.
-export async function calculateFogRiskRemote(weather, signal) {
-  const response = await fetch(`${API_BASE_URL}/api/fog-risk`, {
-    method: 'POST',
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
     headers: {
-      'Content-Type': 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...options.headers,
     },
-    body: JSON.stringify(toApiWeather(weather)),
-    signal,
   })
 
   if (!response.ok) {
-    throw new Error(`Fog risk API failed: ${response.status}`)
+    const detail = await response.text()
+    throw new Error(`FogGuard API error ${response.status}: ${detail}`)
   }
 
   return response.json()
 }
 
-// Send multiple checkpoint readings in one request.
-export async function calculateFogRiskBatch(weatherItems, signal) {
-  if (!Array.isArray(weatherItems) || weatherItems.length === 0) {
-    return []
-  }
-
-  const response = await fetch(`${API_BASE_URL}/api/fog-risk/batch`, {
+export async function calculateFogRiskRemote(weather, signal) {
+  return apiRequest('/api/fog-risk', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    body: JSON.stringify(toApiWeather(weather)),
+    signal,
+  })
+}
+
+export async function calculateFogRiskBatch(weatherItems, signal) {
+  if (!Array.isArray(weatherItems) || weatherItems.length === 0) return []
+
+  const data = await apiRequest('/api/fog-risk/batch', {
+    method: 'POST',
     body: JSON.stringify({
       items: weatherItems.map(toApiWeather),
     }),
     signal,
   })
 
-  if (!response.ok) {
-    throw new Error(`Fog risk batch API failed: ${response.status}`)
-  }
-
-  const data = await response.json()
-
   if (!Array.isArray(data.results)) {
     throw new Error('Invalid response from FogGuard batch API')
   }
 
   return data.results
+}
+
+export async function syncRouteAlerts(origin, destination, alerts) {
+  return apiRequest('/api/alerts/sync', {
+    method: 'POST',
+    body: JSON.stringify({ origin, destination, alerts }),
+  })
+}
+
+export async function getAlerts(limit = 50, unreadOnly = false) {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    unread_only: String(unreadOnly),
+  })
+
+  return apiRequest(`/api/alerts?${params.toString()}`)
+}
+
+export async function markAlertRead(alertId) {
+  return apiRequest(`/api/alerts/${alertId}/read`, {
+    method: 'PATCH',
+  })
 }
