@@ -218,6 +218,6 @@ Travellers should always check official weather and road advisories and avoid in
 **Live Demo:** https://fogguard-winter2026.duckdns.org
 
 
----
+-----
 
 *FogGuard — See the Risk Before the Road Disappears.*
