@@ -1,5 +1,5 @@
 # FogGuard 🌫️
-### See the Risk Before the Road Disappears
+###How risk goes
 
 FogGuard is a cloud-powered fog monitoring and road-risk awareness platform designed to help travellers make more informed journey decisions using weather conditions, route checkpoints and explainable fog-risk assessments.
 
