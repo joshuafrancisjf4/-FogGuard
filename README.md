@@ -215,7 +215,8 @@ Travellers should always check official weather and road advisories and avoid in
 
 **GitHub Repository:** https://github.com/joshuafrancisjf4/-FogGuard
 
-**Live Demo:** http://13.204.65.140
+**Live Demo:** https://fogguard-winter2026.duckdns.org
+
 
 ---
 
